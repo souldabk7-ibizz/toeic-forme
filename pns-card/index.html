@@ -15,17 +15,18 @@
 <style>
 :root{--navy:#1f5278;--ink:#1c2a3a;--muted:#5d6b7a;--bg:#e9eef4;--paper:#f3f6fa;--green:#67bd93}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{min-height:100dvh;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai",system-ui,sans-serif;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
-main{width:min(100%,calc((100dvh - 150px)*1.635),980px);min-width:min(100%,320px);margin:auto 0}
-.hint{font:500 12px "JetBrains Mono",monospace;color:var(--muted);text-align:center;margin:10px 0 18px;letter-spacing:.06em}
+html,body{height:100%;overflow:hidden}
+body{background:var(--paper);transition:background .4s;overscroll-behavior:none}
+body.flipped{background:var(--navy)}
+.stage{position:fixed;inset:0;container-type:size;display:flex;align-items:center;justify-content:center}
+@media (orientation:portrait){.stage{inset:auto;top:0;left:0;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
 
 /* ---------- card (designed on a 2000-unit-wide canvas; 1 unit = --u) ---------- */
-.scene{filter:drop-shadow(0 14px 22px rgba(31,82,120,.22));perspective:1400px;container-type:inline-size;cursor:pointer;border-radius:3cqw}
+.scene{width:min(100cqw,calc(100cqh*1.635));perspective:1800px;container-type:inline-size;cursor:pointer}
 .card{--u:.05cqw;position:relative;width:100%;aspect-ratio:2000/1223;transform-style:preserve-3d;
   transition:transform .7s cubic-bezier(.3,.7,.2,1)}
 .card.flip{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:calc(var(--u)*34)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;}
 .front{background-color:var(--paper);color:var(--ink)}
 .back{background-color:var(--navy);transform:rotateY(180deg)}
 .dots{position:absolute;inset:0;background-image:radial-gradient(circle at calc(var(--u)*66) calc(var(--u)*66),var(--dot) 0 calc(var(--u)*5),#0000 calc(var(--u)*5.5));background-size:calc(var(--u)*133.4) calc(var(--u)*133.4)}
@@ -59,18 +60,11 @@ main{width:min(100%,calc((100dvh - 150px)*1.635),980px);min-width:min(100%,320px
 .pns{left:0;right:0;text-align:center;top:calc(var(--u)*740);font:800 calc(var(--u)*118)/1 Montserrat,sans-serif;letter-spacing:.38em;text-indent:.38em;color:#fff}
 .full{left:0;right:0;text-align:center;top:calc(var(--u)*885);font-size:calc(var(--u)*42);letter-spacing:.2em;color:#a9bdd0}
 
-/* ---------- links under card ---------- */
-.links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:4px}
-.links a,.links button{background:none;border:0;font:600 14px "Noto Sans Thai",sans-serif;color:var(--navy);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:6px 2px}
-.links [hidden]{display:none}
-footer{margin-top:18px;font:12px "JetBrains Mono",monospace;color:var(--muted);text-align:center;letter-spacing:.05em}
-.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#1c2a3a;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s}
-.toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
 <body>
-<main>
+<div class="stage">
   <div class="scene" id="scene" role="button" tabindex="0" aria-label="พลิกนามบัตร">
     <div class="card" id="card">
 
@@ -112,49 +106,13 @@ footer{margin-top:18px;font:12px "JetBrains Mono",monospace;color:var(--muted);t
       </section>
     </div>
   </div>
-  <p class="hint">แตะที่นามบัตรเพื่อพลิก · ด้านหลังคือ QR สำหรับบันทึกรายชื่อ</p>
-  <div class="links">
-    <a href="card.vcf" download="Sarunporn-Dathong-PNS.vcf">บันทึกรายชื่อ</a>
-    <button id="share">แชร์</button>
-    <a id="appleWallet" href="wallet/PNS-Sarunporn.pkpass" hidden>Apple Wallet</a>
-    <a id="googleWallet" href="#" hidden>Google Wallet</a>
-  </div>
-  <footer>PNS · Proactive Network &amp; Service Co., Ltd.</footer>
-</main>
-<div class="toast" id="toast"></div>
+</div>
 
 <script>
-// ---- Wallet config: ใส่ลิงก์เมื่อสร้างพาสแล้ว (ดู README.md) ----
-const GOOGLE_WALLET_URL = "";            // เช่น https://pay.google.com/gp/v/save/<JWT>
-const APPLE_PKPASS_URL  = "wallet/PNS-Sarunporn.pkpass";
-
-const $ = id => document.getElementById(id);
-const card = $("card"), scene = $("scene"), toast = $("toast");
-const say = m => { toast.textContent = m; toast.classList.add("on"); setTimeout(()=>toast.classList.remove("on"),1800); };
-
-scene.addEventListener("click", () => card.classList.toggle("flip"));
-scene.addEventListener("keydown", e => { if (e.key==="Enter"||e.key===" "){ e.preventDefault(); card.classList.toggle("flip"); }});
-
-
-$("share").onclick = async () => {
-  const data = { title:"สรัลพร ดาทอง — PNS", text:"นามบัตรดิจิทัล สรัลพร ดาทอง (Sales Executive, PNS)", url:location.href };
-  try {
-    if (navigator.share) {
-      // ส่งไฟล์ .vcf ไปด้วยถ้าเครื่องรองรับ
-      try {
-        const r = await fetch("card.vcf"); const f = new File([await r.blob()], "Sarunporn-Dathong-PNS.vcf", {type:"text/vcard"});
-        if (navigator.canShare && navigator.canShare({files:[f]})) { await navigator.share({files:[f], title:data.title}); return; }
-      } catch(_) {}
-      await navigator.share(data);
-    } else { await navigator.clipboard.writeText(location.href); say("คัดลอกลิงก์แล้ว"); }
-  } catch(e) { if (e.name !== "AbortError") say("แชร์ไม่สำเร็จ"); }
-};
-
-// Wallet buttons: แสดงเฉพาะที่มีไฟล์/ลิงก์จริง
-(async () => {
-  if (GOOGLE_WALLET_URL) { const g=$("googleWallet"); g.href=GOOGLE_WALLET_URL; g.hidden=false; }
-  try { const r = await fetch(APPLE_PKPASS_URL,{method:"HEAD"}); if (r.ok) { const a=$("appleWallet"); a.href=APPLE_PKPASS_URL; a.hidden=false; } } catch(_) {}
-})();
+const card = document.getElementById("card"), scene = document.getElementById("scene");
+const flip = () => document.body.classList.toggle("flipped", card.classList.toggle("flip"));
+scene.addEventListener("click", flip);
+scene.addEventListener("keydown", e => { if (e.key==="Enter"||e.key===" "){ e.preventDefault(); flip(); }});
 </script>
 </body>
 </html>
