@@ -1,0 +1,25 @@
+{
+  "formatVersion": 1,
+  "passTypeIdentifier": "pass.REPLACE.WITH.YOUR.PASS.TYPE.ID",
+  "teamIdentifier": "REPLACE_TEAM_ID",
+  "serialNumber": "pns-sarunporn-dathong",
+  "organizationName": "Proactive Network & Service",
+  "description": "PNS Digital Business Card",
+  "logoText": "PNS",
+  "foregroundColor": "rgb(255,255,255)",
+  "backgroundColor": "rgb(31,82,120)",
+  "labelColor": "rgb(179,191,210)",
+  "generic": {
+    "primaryFields": [{ "key": "name", "label": "SALES EXECUTIVE", "value": "สรัลพร ดาทอง" }],
+    "secondaryFields": [{ "key": "en", "label": "NAME", "value": "Sarunporn Dathong" }],
+    "auxiliaryFields": [
+      { "key": "tel", "label": "TEL", "value": "085-664-2911", "dataDetectorTypes": ["PKDataDetectorTypePhoneNumber"] },
+      { "key": "mail", "label": "EMAIL", "value": "sarunporn.d@proact-ns.com", "dataDetectorTypes": ["PKDataDetectorTypeLink"] }
+    ],
+    "backFields": [
+      { "key": "org", "label": "Company", "value": "Proactive Network & Service Co., Ltd." },
+      { "key": "addr", "label": "Address", "value": "222/7 Eco Space, Bangna-Trad KM.10, Bangplee, Samutprakarn 10540" }
+    ]
+  },
+  "barcodes": [{ "format": "PKBarcodeFormatQR", "message": "__VCARD__", "messageEncoding": "utf-8", "altText": "save contact" }]
+}
