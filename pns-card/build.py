@@ -33,7 +33,8 @@ buf = io.BytesIO()
 qr.save(buf, kind="svg", dark="#1f5278", light="#ffffff", border=0,
         scale=1, xmldecl=False, svgns=True, nl=False)
 qr_svg = buf.getvalue().decode()
-qr_svg = qr_svg.replace("<svg ", '<svg class="qr" shape-rendering="crispEdges" ', 1)
+w = qr.symbol_size(border=0, scale=1)[0]
+qr_svg = qr_svg.replace(' class="segno"', "").replace("<svg ", f'<svg class="qr" viewBox="0 0 {w} {w}" shape-rendering="crispEdges" ', 1)
 
 html = (ROOT / "index.template.html").read_text(encoding="utf-8")
 html = html.replace("{{QR_SVG}}", qr_svg)
